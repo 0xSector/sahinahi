@@ -2,10 +2,11 @@
 // where critics and audiences split, and a shelf per big language.
 import Link from 'next/link';
 import Poster, { Backdrop, PALETTES } from '../components/Poster';
-import { Spotlight } from '../components/Scroller';
+import { Spotlight, SpotNav } from '../components/Scroller';
 import { Rail, TopRail, RailHead } from '../components/Rail';
 import { Meter, Certificate, Icon } from '../components/Marks';
 import { allTitles, sortTitles, LANGUAGES, AUTONYM, LANG_CODE } from '../lib/data.mjs';
+import { posterSrc } from '../lib/media-paths.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,7 +14,7 @@ function fmtRuntime(t) {
   return t.kind === 'series' ? `${t.seasons} ${t.seasons === 1 ? 'season' : 'seasons'}` : `${Math.floor(t.runtimeMin / 60)}h ${t.runtimeMin % 60}m`;
 }
 
-function Slide({ t, rank, first }) {
+function Slide({ t, rank, first, stack, thumbs }) {
   return (
     <article className="slide" aria-roledescription="slide" aria-label={`${rank} of 5: ${t.name}`}>
       <Backdrop t={t} priority={first} />
@@ -21,7 +22,7 @@ function Slide({ t, rank, first }) {
         <div className="slide-copy">
           <span className="marquee-sign"><span>Now showing</span><b>#{rank} in India</b></span>
           {t.nativeName && <p className="slide-native" lang={t.media?.nativeLang}>{t.nativeName}</p>}
-          <h2 className="slide-title">{t.name}</h2>
+          <h2 className={`slide-title ${t.name.length > 12 ? 'slide-title-long' : ''}`}>{t.name}</h2>
           <ul className="chips" aria-label="Details">
             <li>{t.language}</li>
             <li>{t.kind === 'series' ? t.platform : t.year}</li>
@@ -32,16 +33,24 @@ function Slide({ t, rank, first }) {
           <div className="slide-scores">
             <Meter kind="critic" pct={t.criticPct} sahi={t.criticSahi} total={t.criticTotal} size="md" />
             <Meter kind="janta" pct={t.audiencePct} sahi={t.audSahi} total={t.audTotal} size="md" />
-            {t.certified && <Certificate t={t} compact />}
           </div>
           <div className="slide-actions">
             <Link href={`/title/${t.slug}#rate`} className="cta-btn cta-lg">Rate it Sahi or Nahi</Link>
             <Link href={`/title/${t.slug}`} className="ghost-btn ghost-lg">Details</Link>
           </div>
         </div>
-        <Link href={`/title/${t.slug}`} className="slide-poster" tabIndex={-1} aria-hidden="true">
-          <Poster t={t} sizes="(max-width: 860px) 60vw, 300px" priority={first} />
-        </Link>
+        <div className="slide-visual">
+        <div className="fan">
+          {stack.map((s, k) => (
+            <div key={s.slug} className={`fan-back fan-back-${k + 1}`} aria-hidden="true"><Poster t={s} sizes="240px" /></div>
+          ))}
+          <Link href={`/title/${t.slug}`} className="slide-poster" tabIndex={-1} aria-hidden="true">
+            <Poster t={t} sizes="(max-width: 860px) 60vw, 340px" priority={first} />
+          </Link>
+          {t.certified && <div className="fan-cert"><Certificate t={t} compact /></div>}
+        </div>
+        <SpotNav index={rank - 1} thumbs={thumbs} />
+        </div>
       </div>
     </article>
   );
@@ -68,6 +77,7 @@ export default async function Home() {
   const all = await allTitles();
   const trending = sortTitles(all, 'trending');
   const spot = trending.slice(0, 5);
+  const thumbs = spot.map((t) => ({ slug: t.slug, name: t.name, src: posterSrc(t.slug), mode: t.media?.poster?.mode || 'art' }));
   const fresh = sortTitles(all, 'newest').slice(0, 12);
   const certified = sortTitles(all.filter((t) => t.certified), 'critic');
   const splits = [...all].sort((a, b) => Math.abs(b.audiencePct - b.criticPct) - Math.abs(a.audiencePct - a.criticPct)).slice(0, 3);
@@ -77,8 +87,11 @@ export default async function Home() {
 
   return (
     <div className="home">
-      <Spotlight count={spot.length}>
-        {spot.map((t, i) => <Slide key={t.slug} t={t} rank={i + 1} first={i === 0} />)}
+      <Spotlight>
+        {spot.map((t, i) => (
+          <Slide key={t.slug} t={t} rank={i + 1} first={i === 0} thumbs={thumbs}
+            stack={[spot[(i + 1) % spot.length], spot[(i + 2) % spot.length]]} />
+        ))}
       </Spotlight>
 
       <div className="shelves">

@@ -2,6 +2,7 @@
 // @purpose Horizontal rail and spotlight carousel controls: arrow buttons and dots that scroll the
 // track. Without JavaScript the tracks still scroll and snap by touch or trackpad.
 import { useEffect, useRef, useState } from 'react';
+import SafeImg from './SafeImg';
 
 export function RailScroller({ children, label }) {
   const ref = useRef(null);
@@ -25,34 +26,34 @@ export function RailScroller({ children, label }) {
   );
 }
 
-export function Spotlight({ children, count }) {
-  const ref = useRef(null);
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const onScroll = () => setI(Math.round(el.scrollLeft / el.clientWidth));
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
-  }, []);
-  const to = (n) => {
-    const el = ref.current;
-    if (!el) return;
-    const k = (n + count) % count;
-    el.scrollTo({ left: k * el.clientWidth, behavior: 'smooth' });
-  };
+// Spotlight track. Each slide carries its own SpotNav, so no shared state is needed.
+export function Spotlight({ children }) {
   return (
     <section className="spot" aria-roledescription="carousel" aria-label="Spotlight">
-      <div className="spot-track" ref={ref}>{children}</div>
-      <div className="spot-controls">
-        <button type="button" className="spot-arrow" onClick={() => to(i - 1)} aria-label="Previous title">‹</button>
-        <div className="spot-dots">
-          {Array.from({ length: count }, (_, n) => (
-            <button key={n} type="button" className={`spot-dot ${n === i ? 'is-on' : ''}`} onClick={() => to(n)} aria-label={`Show title ${n + 1}`} aria-current={n === i} />
-          ))}
-        </div>
-        <button type="button" className="spot-arrow" onClick={() => to(i + 1)} aria-label="Next title">›</button>
-      </div>
+      <div className="spot-track">{children}</div>
     </section>
+  );
+}
+
+export function SpotNav({ index, thumbs }) {
+  const count = thumbs.length;
+  const go = (e, n) => {
+    const track = e.currentTarget.closest('.spot-track');
+    if (!track) return;
+    const k = (n + count) % count;
+    track.scrollTo({ left: k * track.clientWidth, behavior: 'smooth' });
+  };
+  return (
+    <div className="spot-controls">
+      <button type="button" className="spot-arrow" onClick={(e) => go(e, index - 1)} aria-label="Previous title">‹</button>
+      <div className="spot-thumbs">
+        {thumbs.map((t, n) => (
+          <button key={t.slug} type="button" className={`spot-thumb spot-thumb-${t.mode} ${n === index ? 'is-on' : ''}`} onClick={(e) => go(e, n)} aria-label={`Show ${t.name}`} aria-current={n === index}>
+            {t.src ? <SafeImg src={t.src} alt="" fill sizes="64px" loading="eager" /> : <span>{n + 1}</span>}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="spot-arrow" onClick={(e) => go(e, index + 1)} aria-label="Next title">›</button>
+    </div>
   );
 }
