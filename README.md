@@ -2,7 +2,7 @@
 
 An Indian take on Rotten Tomatoes. Every review is one of two words: **Sahi** (सही, fresh) or **Nahi** (नहीं, rotten). A title's score is the percentage of its reviews that say Sahi, shown separately for critics and audiences.
 
-**Live:** LIVE_URL
+**Live:** https://sahi-nahi.vercel.app
 
 ## What it does
 
