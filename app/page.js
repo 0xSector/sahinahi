@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Poster, { Backdrop, PALETTES } from '../components/Poster';
 import { Spotlight, SpotNav } from '../components/Scroller';
+import Interval from '../components/Interval';
 import { Rail, TopRail, RailHead } from '../components/Rail';
 import { Meter, Certificate, Icon } from '../components/Marks';
 import { allTitles, sortTitles, LANGUAGES, AUTONYM, LANG_CODE } from '../lib/data.mjs';
@@ -116,6 +117,8 @@ export default async function Home() {
             })}
           </ul>
         </section>
+
+        <Interval />
 
         <Rail title="Certified Sahi" sub="critics and audiences agree" href="/browse?certified=1&sort=critic" titles={certified} />
 
