@@ -109,6 +109,11 @@ export function Meter({ kind, pct, sahi, total, size = 'lg', dataAttrs = {} }) {
         </div>
       )}
       <span className="meter-count">{total.toLocaleString('en-IN')} {unit}{size === 'lg' && total > 0 ? ` · ${sahi} Sahi · ${total - sahi} Nahi` : ''}</span>
+      {pct !== null && pct >= 90 && (
+        <span className={`meter-tag meter-tag-${kind}`} title={kind === 'critic' ? 'Worth every rupee: 90% or more of critics said Sahi' : 'Strong as kadak chai: 90% or more of the audience said Sahi'}>
+          {kind === 'critic' ? 'Paisa vasool' : 'Kadak chai'}
+        </span>
+      )}
     </div>
   );
 }

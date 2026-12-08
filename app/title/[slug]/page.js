@@ -3,6 +3,9 @@
 // and sample critic reviews, and more titles in the same language.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
+import Ticket from '../../../components/Ticket';
+import Celebrate from '../../../components/Celebrate';
 import Poster, { Backdrop } from '../../../components/Poster';
 import SafeImg from '../../../components/SafeImg';
 import { Meter, Certificate, VerdictMark, Icon } from '../../../components/Marks';
@@ -43,6 +46,9 @@ export default async function TitlePage({ params, searchParams }) {
   if (!t) notFound();
   const [user, critics, audience, all] = await Promise.all([currentUser(), criticReviews(t.id), audienceReviews(t.id), allTitles()]);
   const mine = user ? await myReview(t.id, user.id) : null;
+  const h = await headers();
+  const shareUrl = `${h.get('x-forwarded-proto') || 'https'}://${h.get('host')}/title/${t.slug}`;
+  const justRated = Boolean(sp.rated && mine);
   const cast = t.media?.cast || {};
   const more = sortTitles(all.filter((x) => x.slug !== t.slug && (x.language === t.language || x.alsoLanguages.includes(t.language))), 'trending');
   const runtime = t.kind === 'series' ? `${t.seasons} ${t.seasons === 1 ? 'season' : 'seasons'}` : `${Math.floor(t.runtimeMin / 60)}h ${t.runtimeMin % 60}m`;
@@ -122,7 +128,8 @@ export default async function TitlePage({ params, searchParams }) {
             <h2 className="tp-h2">Your verdict</h2>
             <p className="rate-sub">Sahi or Nahi? Your rating joins the Janta-meter the moment you post it.</p>
           </div>
-          {sp.rated && <p className="flash" role="status">Saved. You said <strong>{sp.rated === 'sahi' ? 'Sahi' : 'Nahi'}</strong>; the Janta-meter now includes your rating.</p>}
+          {justRated && <Ticket t={t} username={user.username} verdict={mine.verdict} shareUrl={shareUrl} />}
+          {justRated && mine.verdict === 'sahi' && <Celebrate />}
           {sp.removed && <p className="flash" role="status">Your rating was removed.</p>}
           {sp.error && <p className="flash flash-err" role="alert">{String(sp.error).slice(0, 120)}</p>}
           {user ? (

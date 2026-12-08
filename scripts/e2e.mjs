@@ -73,6 +73,12 @@ assert.match(adi.html, /data-certified="no"/);
 assert.match(adi.html, /Not Certified Sahi/);
 step('title page shows facts, both scores; badge on RRR, absent on Adipurush');
 
+const nf = await get('/title/does-not-exist');
+assert.equal(nf.status, 404); assert.match(nf.html, /Picture abhi baaki hai, mere dost/);
+assert.match((await get('/title/scam-1992')).html, /Paisa vasool[\s\S]*Kadak chai/);
+assert.doesNotMatch((await get('/title/adipurush')).html, /Paisa vasool|Kadak chai/);
+step('404 line; Paisa vasool + Kadak chai only at 90%+');
+
 const gate = await get('/title/maharaja');
 assert.match(gate.html, /Log in to rate/);
 step('rating requires an account');
@@ -92,6 +98,9 @@ assert.equal(after1.count, before.count + 1, 'audience count +1');
 assert.match(page1, new RegExp(`@${user}`));
 assert.match(page1, /e2e check: sahi/);
 step(`rated Sahi: audience ${before.pct}% of ${before.count} -> ${after1.pct}% of ${after1.count}`);
+const ticket = (await get('/title/maharaja?rated=sahi')).html;
+assert.match(ticket, /SahiNahi Talkies/); assert.match(ticket, /wa\.me\/\?text=/); assert.match(ticket, /Seeti maar/);
+step('ticket stub, WhatsApp share and seeti button shown after rating');
 
 const r2 = await submit('/title/maharaja', { slug: 'maharaja', verdict: 'nahi', body: 'e2e check: changed my mind' }, 'name="verdict"');
 assert.equal(r2.status, 303);
