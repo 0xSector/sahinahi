@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test test/*.test.mjs",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "fetch-media": "node scripts/fetch-media.mjs"
   },
   "engines": {
     "node": ">=20"

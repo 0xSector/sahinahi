@@ -14,7 +14,7 @@ export default async function Me() {
   const rows = await myReviews(user.id);
   const sahi = rows.filter((r) => r.verdict === 'sahi').length;
   return (
-    <div className="me">
+    <div className="me prose">
       <header className="page-head">
         <h1>@{user.username}</h1>
         <p className="page-sub">{rows.length ? `${rows.length} ${rows.length === 1 ? 'rating' : 'ratings'} · ${sahi} Sahi · ${rows.length - sahi} Nahi` : 'No ratings yet.'}</p>
@@ -23,7 +23,7 @@ export default async function Me() {
         <ul className="review-list">
           {rows.map((r) => (
             <li key={r.slug} className="review">
-              <VerdictMark verdict={r.verdict} size={24} />
+              <VerdictMark kind="janta" verdict={r.verdict} size={30} />
               <div>
                 <p className="review-who"><Link href={`/title/${r.slug}`}>{r.name}</Link> <span>· {r.language} · {r.verdict === 'sahi' ? 'Sahi' : 'Nahi'}</span></p>
                 {r.body && <p className="review-body">{r.body}</p>}

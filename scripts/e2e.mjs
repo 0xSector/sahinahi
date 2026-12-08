@@ -45,12 +45,12 @@ const step = (name) => console.log(`ok  ${name}`);
 
 const home = await get('/');
 assert.equal(home.status, 200);
-assert.match(home.html, /Trending now/);
+assert.match(home.html, /Top 10 in India/);
 assert.match(home.html, /New releases/);
 step('homepage renders trending and new releases');
 
 const browse = await get('/browse');
-const cards = (browse.html.match(/class="card"/g) || []).length;
+const cards = (browse.html.match(/<article class="card"/g) || []).length;
 assert.ok(cards >= 20, `expected 20+ seeded titles, saw ${cards}`);
 step(`browse lists ${cards} seeded titles`);
 
@@ -59,17 +59,17 @@ assert.match(s1.html, /Vikram/); assert.match(s1.html, /Kalki 2898 AD/); assert.
 const s2 = await get('/browse?language=Malayalam&kind=series');
 assert.match(s2.html, /Kerala Crime Files/); assert.doesNotMatch(s2.html, /Manjummel/);
 const s3 = await get('/browse?genre=Horror');
-assert.match(s3.html, /Stree 2/); assert.equal((s3.html.match(/class="card"/g) || []).length, 1);
+assert.match(s3.html, /Stree 2/); assert.equal((s3.html.match(/<article class="card"/g) || []).length, 1);
 const s4 = await get('/browse?certified=1');
 assert.doesNotMatch(s4.html, /Adipurush/); assert.match(s4.html, /RRR/);
 step('search by cast, language + type filter, genre filter, certified filter');
 
 const rrr = await get('/title/rrr');
-assert.match(rrr.html, /Critic Sahi%/); assert.match(rrr.html, /Audience Sahi%/);
+assert.match(rrr.html, /Sahi-meter/); assert.match(rrr.html, /Janta-meter/);
 assert.match(rrr.html, /S\. S\. Rajamouli/); assert.match(rrr.html, /25 March 2022/);
-assert.match(rrr.html, /aria-label="Certified Sahi"/);
+assert.match(rrr.html, /data-certified="yes"/);
 const adi = await get('/title/adipurush');
-assert.doesNotMatch(adi.html, /aria-label="Certified Sahi"/);
+assert.match(adi.html, /data-certified="no"/);
 assert.match(adi.html, /Not Certified Sahi/);
 step('title page shows facts, both scores; badge on RRR, absent on Adipurush');
 
